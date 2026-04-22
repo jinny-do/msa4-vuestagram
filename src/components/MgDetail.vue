@@ -1,28 +1,23 @@
 <script setup>
 import axios from "axios";
 import { onBeforeMount, ref } from "vue";
+import { useBoardDtailStore } from "../stores/useBoardDetailStore";
 
-const board = ref({});
-
-onBeforeMount(async () => {
-  try {
-    const res = await axios.get("/data/board.json");
-
-    board.value = res.data;
-  } catch (err) {
-    console.log(err);
-  }
-});
+// const {board, getBoard} = useBoardDtailStore(); ==> 구조분해
+const boardDtailStore = useBoardDtailStore();
+onBeforeMount(boardDtailStore.getBoard);
 </script>
 
 <template>
-  <div class="container">
+  <!-- v-if="border" 사용 이유 : 데이터가 없는 상태에서 렌더링시, 에러 발생 가능성이 있어 
+      데이터가 있을 때만 렌더링 하도록 유도하기 위해 사용  -->
+  <div class="container" v-if="boardDtailStore?.board">
     <div
       class="img"
-      style="background-image: url(&quot;/dev/osoi.jpg&quot;)"
+      :style="{ backgroundImage: `url('${boardDtailStore.board.img}')` }"
     ></div>
-    <span class="author">작성자 : 둘둘</span>
-    <span class="content">내용내용내용</span>
+    <span class="author">작성자 : {{ boardDtailStore.board.writer }}</span>
+    <span class="content">{{ boardDtailStore.board.content }}</span>
   </div>
 </template>
 
